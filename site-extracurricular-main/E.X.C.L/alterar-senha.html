@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <title>Alterar Senha</title>
+    <link rel="stylesheet" href="perfil.css" />
+<style>
+ 
+    .form-group {
+        margin-bottom: 15px;
+        text-align: left;
+    }
+    label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+    input[type="password"] {
+        width: 100%;
+        padding: 8px;
+        border-radius: 8px;
+        border: none;
+        font-size: 1em;
+    }
+    .btn-salvar {
+        background-color: #4caf50;
+        border: none;
+        color: white;
+        width: 100%;
+        height: 35px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+    .btn-salvar:hover {
+        background-color: #388e3c;
+    }
+    .error {
+        color: #f44336;
+        margin-top: 5px;
+        font-size: 0.9em;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Alterar Senha</h2>
+
+    <form id="alterarSenhaForm">
+        <div class="form-group">
+            <label for="senhaAtual">Senha Atual:</label>
+            <input type="password" id="senhaAtual" name="senhaAtual" required />
+        </div>
+        <div class="form-group">
+            <label for="novaSenha">Nova Senha:</label>
+            <input type="password" id="novaSenha" name="novaSenha" required minlength="6" />
+        </div>
+        <div class="form-group">
+            <label for="confirmaSenha">Confirmar Nova Senha:</label>
+            <input type="password" id="confirmaSenha" name="confirmaSenha" required minlength="6" />
+            <div id="erroSenha" class="error" style="display:none;">As senhas não conferem!</div>
+        </div>
+
+         <button type="submit" class="btn-salvar">Alterar Senha</button>
+    </form>
+
+    <a href="perfil.html" class="voltar">⬅ Voltar ao perfil</a>
+</div>
+
+<script>
+    const form = document.getElementById('alterarSenhaForm');
+    const erroSenha = document.getElementById('erroSenha');
+
+form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const novaSenha = form.novaSenha.value;
+    const confirmaSenha = form.confirmaSenha.value;
+
+    if (novaSenha !== confirmaSenha) {
+        erroSenha.style.display = 'block';
+        return;
+    } else {
+        erroSenha.style.display = 'none';
+    }
+
+        alert('Senha alterada com sucesso!');
+        form.reset();
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <title>Calendário</title>
+    <link rel="stylesheet" href="calendario.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+    <button onclick="history.back()" class="voltar-btn">⬅ Voltar</button>
+<div class="wrap">
+    <div class="calendar-card">
+        <header class="cal-header">
+            <button class="nav-btn" id="prevBtn">◀</button>
+            <h2 id="mesAno">Janeiro 2025</h2>
+            <button class="nav-btn" id="nextBtn">▶</button>
+        </header>
+
+        <div class="legend">
+            <span class="dot music"></span> Música
+            <span class="dot sports"></span> Esportes
+            <span class="dot theater"></span> Teatro
+            <span class="dot dance"></span> Dança
+            <span class="dot robo"></span> Robótica
+            <span class="dot arts"></span> Artes
+        </div>
+
+        <table class="calendar">
+            <thead>
+                <tr>
+                    <th>Dom</th><th>Seg</th><th>Ter</th><th>Qua</th><th>Qui</th><th>Sex</th><th>Sáb</th>
+                </tr>
+            </thead>
+            <tbody id="dias">
+            </tbody>
+        </table>
+
+</div>
+
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <span id="closeModal" class="close">&times;</span>
+    <h3 id="modalTitle">Eventos</h3>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+
+const turmas = [
+  { nome: "Música", emoji: "🎶", weekday: 1, horario: "14:00 - 16:00", classe: "music" },
+  { nome: "Música", emoji: "🎶", weekday: 3, horario: "14:00 - 16:00", classe: "music" },
+  { nome: "Esportes", emoji: "🏅", weekday: 2, horario: "15:00 - 17:00", classe: "sports" },
+  { nome: "Esportes", emoji: "🏅", weekday: 4, horario: "15:00 - 17:00", classe: "sports" },
+  { nome: "Teatro", emoji: "🎭", weekday: 1, horario: "10:00 - 12:00", classe: "theater" }, 
+  { nome: "Teatro", emoji: "🎭", weekday: 5, horario: "14:00 - 16:00", classe: "theater" }, 
+  { nome: "Dança", emoji: "🕺", weekday: 2, horario: "13:00 - 15:00", classe: "dance" },
+  { nome: "Dança", emoji: "🕺", weekday: 5, horario: "09:00 - 11:00", classe: "dance" },
+  { nome: "Robótica", emoji: "🤖", weekday: 3, horario: "09:00 - 11:00", classe: "robo" },
+  { nome: "Robótica", emoji: "🤖", weekday: 6, horario: "14:00 - 16:00", classe: "robo" },
+  { nome: "Artes", emoji: "🎨", weekday: 4, horario: "10:00 - 12:00", classe: "arts" },
+  { nome: "Artes", emoji: "🎨", weekday: 6, horario: "08:00 - 10:00", classe: "arts" } 
+];
+
+const eventosFixos = [
+  { date: "2025-01-15", title: "Reunião de Pais", info: "Reunião geral às 18:00" },
+  { date: "2025-02-10", title: "Apresentação de Teatro", info: "Apresentação final às 19:00" }
+];
+
+let dataAtual = new Date(2025, 0, 1);
+
+const diasBody = document.getElementById('dias');
+const mesAnoEl = document.getElementById('mesAno');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+
+function nomeMes(m) {
+  return ["Janeiro","Fevereiro","Março","Abril","Maio","Junho",
+          "Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"][m];
+}
+
+function carregarCalendario() {
+  const mes = dataAtual.getMonth();
+  const ano = dataAtual.getFullYear();
+  mesAnoEl.textContent = nomeMes(mes) + " " + ano;
+
+  const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
+  const totalDias = new Date(ano, mes + 1, 0).getDate();
+
+  let html = "";
+  let dia = 1;
+
+  for (let linha = 0; linha < 6; linha++) {
+    html += "<tr>";
+    for (let col = 0; col < 7; col++) {
+      const celIndex = linha * 7 + col;
+      if (celIndex < primeiroDiaSemana || dia > totalDias) {
+        html += "<td class='vazio'></td>";
+      } else {
+        const dateStr = new Date(ano, mes, dia).toISOString().slice(0,10);
+    
+        const weekday = new Date(ano, mes, dia).getDay();
+        const eventos = turmas.filter(t => t.weekday === weekday);
+        const eventosHtml = eventos.map(ev => `<div class="evento ${ev.classe}">${ev.emoji} ${ev.nome} <span class="hora">${ev.horario}</span></div>`).join("");
+        const fixo = eventosFixos.find(e => e.date === dateStr);
+        const fixoHtml = fixo ? `<div class="evento fixed">📌 ${fixo.title}</div>` : "";
+        html += `<td class="dia" data-date="${dateStr}" onclick="abrirDetalhes('${dateStr}')">
+                   <div class="num">${dia}</div>
+                   <div class="mini">${eventosHtml}${fixoHtml}</div>
+                 </td>`;
+        dia++;
+      }
+    }
+    html += "</tr>";
+    if (dia > totalDias) break;
+  }
+
+  diasBody.innerHTML = html;
+}
+
+prevBtn.addEventListener('click', () => {
+  dataAtual.setMonth(dataAtual.getMonth() - 1);
+  carregarCalendario();
+});
+nextBtn.addEventListener('click', () => {
+  dataAtual.setMonth(dataAtual.getMonth() + 1);
+  carregarCalendario();
+});
+
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+document.getElementById('closeModal').onclick = () => modal.style.display = 'none';
+window.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+
+function abrirDetalhes(dateStr) {
+  const dt = new Date(dateStr);
+  const dia = dt.getDate().toString().padStart(2,'0');
+  const mes = (dt.getMonth()+1).toString().padStart(2,'0');
+  const ano = dt.getFullYear();
+  modalTitle.textContent = `Atividades em ${dia}/${mes}/${ano}`;
+
+  const weekday = dt.getDay();
+  const eventos = turmas.filter(t => t.weekday === weekday);
+  let html = "";
+
+  if (eventos.length === 0) {
+    html += "<p>Nenhuma atividade regular neste dia.</p>";
+  } else {
+    eventos.forEach(ev => {
+      html += `<div class="det-evento ${ev.classe}"><strong>${ev.emoji} ${ev.nome}</strong><div class="det-hora">${ev.horario}</div><div class="det-desc">Descrição: Conteúdos práticos e teóricos relacionados à turma.</div></div>`;
+    });
+  }
+
+  const fixo = eventosFixos.filter(e => e.date === dateStr);
+  if (fixo.length) {
+    fixo.forEach(f => {
+      html += `<div class="det-evento fixed"><strong>📌 ${f.title}</strong><div class="det-hora">${f.info}</div></div>`;
+    });
+  }
+
+  modalBody.innerHTML = html;
+  modal.style.display = 'flex';
+}
+
+carregarCalendario();
+</script>
+
+</body>
+</html>

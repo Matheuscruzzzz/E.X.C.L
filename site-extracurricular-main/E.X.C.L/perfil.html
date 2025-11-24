@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <title>Perfil</title>
+    <link rel="stylesheet" href="perfil.css" />
+</head>
+<body>
+
+    <div class="container">
+        <h2>Meu Perfil</h2>
+
+        <img src="https://via.placeholder.com/120" alt="Foto Perfil" id="fotoPerfil" class="foto-perfil">
+
+        <div class="info">
+            <p><strong>Nome:</strong> <span id="nomeUsuario">Ronaldo</span></p>
+            <p><strong>Email:</strong> <span id="emailUsuario">Ronaldo@example.com</span></p>
+            <p><strong>Telefone:</strong> <span id="telefoneUsuario">(00) 00000-0000</span></p>
+            <p><strong>Conta criada em:</strong> 20/01/2025</p>
+        </div>
+
+        <button onclick="location.href='editar-perfil.html'" class="btn">Editar Perfil</button>
+        <button onclick="location.href='alterar-senha.html'" class="btn">Alterar Senha</button>
+
+        <a href="index.html" class="voltar">Voltar</a>
+        <a href="cadastro.html" class="voltar">Sair da Conta</a>
+    </div>
+
+    <script>
+        function carregarPerfil() {
+            const nome = localStorage.getItem('perfil_nome') || 'Ronaldo';
+            const email = localStorage.getItem('perfil_email') || 'Ronaldo@example.com';
+            const telefone = localStorage.getItem('perfil_telefone') || '(00) 00000-0000';
+            const foto = localStorage.getItem('perfil_foto') || 'https://via.placeholder.com/120';
+
+            document.getElementById('nomeUsuario').textContent = nome;
+            document.getElementById('emailUsuario').textContent = email;
+            document.getElementById('telefoneUsuario').textContent = telefone;
+            document.getElementById('fotoPerfil').src = foto;
+        }
+
+        window.onload = carregarPerfil;
+    </script>
+
+</body>
+</html>
